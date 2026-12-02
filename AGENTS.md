@@ -4,15 +4,15 @@ Nginx RPM Backport (`nginx-rpm-bpo`): builds nginx RPMs backported to EOL CentOS
 
 ## Version bump
 
-- `version.env` is the single source of truth: `NGINX_VER`, `NGINX_REL`, `OPENSSL_VER`, `PERL_VER`, `NJS_VER`.
-- For local overrides (e.g. custom `PKGREL`), create `version-local.env` (gitignored) — it is sourced after `version.env` and can override any variable.
-- The `.src.rpm` files in `SOURCE/` are only spec-file **templates** — `rpmbuild.sh` overwrites their version/release via `sed` from `version.env`, and the real nginx/openssl source comes from auto-downloaded tarballs.
+- `version.conf` is the single source of truth: `NGINX_VER`, `NGINX_REL`, `OPENSSL_VER`, `PERL_VER`, `NJS_VER`.
+- For local overrides (e.g. custom `PKGREL`), create `version-local.conf` (gitignored) — it is sourced after `version.conf` and can override any variable.
+- The `.src.rpm` files in `SOURCE/` are only spec-file **templates** — `rpmbuild.sh` overwrites their version/release via `sed` from `version.conf`, and the real nginx/openssl source comes from auto-downloaded tarballs.
 
 ## Release process
 
 When releasing a new nginx version (e.g. `1.30.4`), follow this order:
 
-1. **Bump `NGINX_REL` in `version.env`** — if not already set, set it to `1` (build 1); if already set, increment the number (`1` → `2` → `3` ...). `NGINX_REL` is the build counter per nginx version; the `b` prefix appears only in the tag name (`v1.30.4_b2`), not in `version.env`. Also bump `NJS_VER` if updating njs.
+1. **Bump `NGINX_REL` in `version.conf`** — if not already set, set it to `1` (build 1); if already set, increment the number (`1` → `2` → `3` ...). `NGINX_REL` is the build counter per nginx version; the `b` prefix appears only in the tag name (`v1.30.4_b2`), not in `version.conf`. Also bump `NJS_VER` if updating njs.
 2. **Update `README.md`** — add/refresh the `## Version` section with the current `NGINX_VER`, release build (`bN`), `OPENSSL_VER`, `PERL_VER`, and `NJS_VER` plus dynamic modules list.
 3. **Commit** the changes (e.g. `chore: bump NGINX_REL to 2 for v1.30.4 release`).
 4. **Tag the commit** as `v${NGINX_VER}_b${NGINX_REL}` (e.g. `v1.30.4_b2`) and push the tag.
@@ -53,7 +53,7 @@ docker run --rm -v .:/data ngxbuild:el7
 docker run --rm -v .:/data -e M32=1 ngxbuild:el5
 ```
 
-The repo root is mounted at `/data` inside the container. All scripts (`rpmbuild.sh`, `pullsrc.sh`) source `version.env` from the repo root.
+The repo root is mounted at `/data` inside the container. All scripts (`rpmbuild.sh`, `pullsrc.sh`) source `version.conf` from the repo root.
 
 Building the el5 image requires `./downloads/perl-*.tar.gz` in the build context (referenced by `Dockerfile.centos5`). Run `./pullsrc.sh` first to download it.
 
@@ -153,6 +153,6 @@ Two GitHub Actions workflows:
 
 ## Repo hygiene
 
-- All project files (`Docker/`, `SOURCE/`, `rpmbuild.sh`, `pullsrc.sh`, `version.env`, `.github/`, `.gitignore`, `README.md`, `AGENTS.md`) **are** committed.
-- **Never commit build artifacts**: `.gitignore` excludes `output/` (RPMs), `downloads/` (tarballs), `rpm-*/` dirs, `version-local.env`, and `*.bak`. If RPMs were accidentally committed, `git rm -r --cached` them.
+- All project files (`Docker/`, `SOURCE/`, `rpmbuild.sh`, `pullsrc.sh`, `version.conf`, `.github/`, `.gitignore`, `README.md`, `AGENTS.md`) **are** committed.
+- **Never commit build artifacts**: `.gitignore` excludes `output/` (RPMs), `downloads/` (tarballs), `rpm-*/` dirs, `version-local.conf`, and `*.bak`. If RPMs were accidentally committed, `git rm -r --cached` them.
 - History hygiene: when fixing a failed release attempt, prefer squashing fix commits into one clean commit (e.g. `git rebase -i` with `fixup`) instead of preserving fix history.

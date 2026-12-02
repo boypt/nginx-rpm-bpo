@@ -17,7 +17,7 @@ Each distro builds inside its own Docker image, so you don't need an old CentOS 
 
 ## How it works
 
-- `version.env` is the single source of truth for versions (`NGINX_VER`, `NGINX_REL`, `OPENSSL_VER`, `PERL_VER`, `NJS_VER`).
+- `version.conf` is the single source of truth for versions (`NGINX_VER`, `NGINX_REL`, `OPENSSL_VER`, `PERL_VER`, `NJS_VER`).
 - `./pullsrc.sh` downloads the nginx/openssl/perl/njs tarballs into `downloads/`. `rpmbuild.sh` copies them from there, patches the spec template from `SOURCE/`, builds the RPM, and copies it to `output/`.
 - The el5 image compiles its own perl 5.38 into `/usr/local/perl` because CentOS 5 ships perl 5.8, which is too old for modern OpenSSL/nginx.
 - **aarch64 (ARM64) support**: the `aarch64_el7` target reuses the same el7 spec but is built and published under its own per-arch Docker tag `ghcr.io/boypt/nginx-rpm-bpo:aarch64_el7`. The image is QEMU-built (emulated), not a multi-arch manifest, so it is `linux/arm64` only. The CentOS AltArch vault is used for aarch64 packages, which means the vault base URL gets an `/altarch` suffix (e.g. `.../centos-vault/altarch/7.9.2009/`).
@@ -95,7 +95,7 @@ yum install nginx-module-njs-*.el7.ngx.x86_64.rpm
 
 ## Release process
 
-1. Bump `NGINX_REL` in `version.env` (increment the build counter).
+1. Bump `NGINX_REL` in `version.conf` (increment the build counter).
 2. Update the `## Current version` section above.
 3. Commit, then tag as `v${NGINX_VER}_b${NGINX_REL}` (e.g. `v1.30.4_b2`) and push the tag.
 4. CI builds RPMs for el5 (x86_64 + i686)/el6/el7 plus `aarch64_el7` (now 5 artifacts total: el5 x86_64, el5 i686, el6, el7, aarch64_el7), packages each distro's RPMs into a **zip** (`rpm-el7-x86_64.zip`, `rpm-el6-x86_64.zip`, etc.), uploads artifacts, and creates a GitHub Release with the zip files. The `build-arm64` job runs `aarch64_el7` natively on `ubuntu-24.04-arm`. Module RPMs (`nginx-module-*`) are included in the el6/el7/aarch64 zips (el5 zips contain only nginx + nginx-debug).

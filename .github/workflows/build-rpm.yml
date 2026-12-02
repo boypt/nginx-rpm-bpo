@@ -41,7 +41,7 @@ jobs:
           persist-credentials: false
 
       - name: Load NGINX version
-        run: echo "NGINX_VER=$(sed -n 's/^NGINX_VER=//p' version.env)" >> $GITHUB_ENV
+        run: echo "NGINX_VER=$(sed -n 's/^NGINX_VER=//p' version.conf)" >> $GITHUB_ENV
 
       - name: Run pullsrc.sh
         run: ./pullsrc.sh
@@ -97,7 +97,7 @@ jobs:
           persist-credentials: false
 
       - name: Load NGINX version
-        run: echo "NGINX_VER=$(sed -n 's/^NGINX_VER=//p' version.env)" >> $GITHUB_ENV
+        run: echo "NGINX_VER=$(sed -n 's/^NGINX_VER=//p' version.conf)" >> $GITHUB_ENV
 
       - name: Run pullsrc.sh
         run: ./pullsrc.sh
