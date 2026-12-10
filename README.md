@@ -8,9 +8,9 @@ Each distro builds inside its own Docker image, so you don't need an old CentOS 
 
 | Component | Version |
 |---|---|
-| NGINX | 1.30.8 |
+| NGINX | 1.30.9 |
 | Release | b1 |
-| OpenSSL (bundled) | openssl-3.5.9 |
+| OpenSSL (bundled) | openssl-3.5.10 |
 | Perl (el5 only, built into image) | perl-5.38.2 |
 | njs | 1.0.2 |
 | Dynamic modules (el6/el7 only) | nginx-module-njs, nginx-module-geoip, nginx-module-image-filter, nginx-module-xslt, nginx-module-perl |
