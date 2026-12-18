@@ -2,13 +2,15 @@
 
 Builds nginx RPMs backported to EOL CentOS releases (el5 / el6 / el7 x86_64 plus el7 aarch64 (`aarch64_el7`)), with a modern OpenSSL statically bundled into nginx so the resulting RPM has **no runtime `openssl` dependency**.
 
+This project tracks the nginx **Mainline** branch (odd middle version number, e.g. `1.31.x`). The official reasoning is recorded in [`docs/nginx-release-branches.md`](docs/nginx-release-branches.md).
+
 Each distro builds inside its own Docker image, so you don't need an old CentOS machine — just Docker.
 
 ## Current version
 
 | Component | Version |
 |---|---|
-| NGINX | 1.30.9 |
+| NGINX | 1.31.11 (Mainline) |
 | Release | b1 |
 | OpenSSL (bundled) | openssl-3.5.10 |
 | Perl (el5 only, built into image) | perl-5.38.2 |
@@ -17,7 +19,7 @@ Each distro builds inside its own Docker image, so you don't need an old CentOS 
 
 ## How it works
 
-- `version.conf` is the single source of truth for versions (`NGINX_VER`, `NGINX_REL`, `OPENSSL_VER`, `PERL_VER`, `NJS_VER`).
+- `version.conf` is the single source of truth for versions (`NGINX_VER`, `NGINX_REL`, `OPENSSL_VER`, `PERL_VER`, `NJS_VER`). `NGINX_VER` tracks the latest nginx Mainline release; the branch policy is documented in `docs/nginx-release-branches.md`.
 - `./pullsrc.sh` downloads the nginx/openssl/perl/njs tarballs into `downloads/`. `rpmbuild.sh` copies them from there, patches the spec template from `SOURCE/`, builds the RPM, and copies it to `output/`.
 - The el5 image compiles its own perl 5.38 into `/usr/local/perl` because CentOS 5 ships perl 5.8, which is too old for modern OpenSSL/nginx.
 - **aarch64 (ARM64) support**: the `aarch64_el7` target reuses the same el7 spec but is built and published under its own per-arch Docker tag `ghcr.io/boypt/nginx-rpm-bpo:aarch64_el7`. The image is QEMU-built (emulated), not a multi-arch manifest, so it is `linux/arm64` only. The CentOS AltArch vault is used for aarch64 packages, which means the vault base URL gets an `/altarch` suffix (e.g. `.../centos-vault/altarch/7.9.2009/`).

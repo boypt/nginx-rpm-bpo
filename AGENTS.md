@@ -5,6 +5,7 @@ Nginx RPM Backport (`nginx-rpm-bpo`): builds nginx RPMs backported to EOL CentOS
 ## Version bump
 
 - `version.conf` is the single source of truth: `NGINX_VER`, `NGINX_REL`, `OPENSSL_VER`, `PERL_VER`, `NJS_VER`.
+- The project tracks the nginx **Mainline** branch (odd middle number, e.g. `1.31.x`). Official branch guidance is recorded in `docs/nginx-release-branches.md`; do not switch `NGINX_VER` back to a Stable release.
 - For local overrides (e.g. custom `PKGREL`), create `version-local.conf` (gitignored) — it is sourced after `version.conf` and can override any variable.
 - The `.src.rpm` files in `SOURCE/` are only spec-file **templates** — `rpmbuild.sh` overwrites their version/release via `sed` from `version.conf`, and the real nginx/openssl source comes from auto-downloaded tarballs.
 
